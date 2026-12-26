@@ -1,0 +1,21 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Backend (Maven / Spring Boot)
+backend/target/
+backend/*.log
+
+# Frontend (Vite / React)
+frontend/node_modules/
+frontend/dist/
