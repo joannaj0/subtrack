@@ -1,6 +1,7 @@
 package com.subtrack.backend.controller;
 
-import com.subtrack.backend.entity.Subscription;
+import com.subtrack.backend.dto.SubscriptionRequest;
+import com.subtrack.backend.dto.SubscriptionResponse;
 import com.subtrack.backend.service.SubscriptionService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -18,24 +19,24 @@ public class SubscriptionController {
     }
 
     @GetMapping
-    public List<Subscription> findAll() {
+    public List<SubscriptionResponse> findAll() {
         return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public Subscription findById(@PathVariable Long id) {
+    public SubscriptionResponse findById(@PathVariable Long id) {
         return service.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Subscription create(@Valid @RequestBody Subscription subscription) {
-        return service.create(subscription);
+    public SubscriptionResponse create(@Valid @RequestBody SubscriptionRequest request) {
+        return service.create(request);
     }
 
     @PutMapping("/{id}")
-    public Subscription update(@PathVariable Long id, @Valid @RequestBody Subscription subscription) {
-        return service.update(id, subscription);
+    public SubscriptionResponse update(@PathVariable Long id, @Valid @RequestBody SubscriptionRequest request) {
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")

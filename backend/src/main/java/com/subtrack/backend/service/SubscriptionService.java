@@ -1,5 +1,7 @@
 package com.subtrack.backend.service;
 
+import com.subtrack.backend.dto.SubscriptionRequest;
+import com.subtrack.backend.dto.SubscriptionResponse;
 import com.subtrack.backend.entity.Subscription;
 import com.subtrack.backend.exception.SubscriptionNotFoundException;
 import com.subtrack.backend.repository.SubscriptionRepository;
@@ -17,35 +19,58 @@ public class SubscriptionService {
         this.repository = repository;
     }
 
-    public List<Subscription> findAll() {
-        return repository.findAll();
+    public List<SubscriptionResponse> findAll() {
+        return repository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Subscription findById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new SubscriptionNotFoundException(id));
-    }
-
-    @Transactional
-    public Subscription create(Subscription subscription) {
-        return repository.save(subscription);
+    public SubscriptionResponse findById(Long id) {
+       return toResponse(getEntityById(id));
     }
 
     @Transactional
-    public Subscription update(Long id, Subscription updated) {
-        Subscription existing = findById(id);
-        existing.setName(updated.getName());
-        existing.setPrice(updated.getPrice());
-        existing.setCurrency(updated.getCurrency());
-        existing.setBillingCycle(updated.getBillingCycle());
-        existing.setNextDueDate(updated.getNextDueDate());
-        existing.setActive(updated.isActive());
-        return repository.save(existing);
+    public SubscriptionResponse create(SubscriptionRequest request) {
+       Subscription subscription = new Subscription();
+        applyRequest(subscription, request);
+        return toResponse(repository.save(subscription));
     }
+
+    @Transactional
+    public SubscriptionResponse update(Long id, SubscriptionRequest request) {
+        Subscription existing = getEntityById(id);
+       applyRequest(existing, request);
+        return toResponse(repository.save(existing)); }
 
     @Transactional
     public void delete(Long id) {
-        Subscription existing = findById(id);
+        Subscription existing = getEntityById(id);
         repository.delete(existing);
+    }
+
+    private Subscription getEntityById(Long id) {
+        return repository.findById(id)
+        .orElseThrow(() -> new SubscriptionNotFoundException(id));
+    }
+
+    private void applyRequest(Subscription target, SubscriptionRequest request) {
+        target.setName(request.name());
+        target.setPrice(request.price());
+        target.setCurrency(request.currency());
+        target.setBillingCycle(request.billingCycle());
+        target.setNextDueDate(request.nextDueDate());
+        target.setActive(request.active());
+    }
+
+    private SubscriptionResponse toResponse(Subscription sub) {
+        return new SubscriptionResponse(
+                sub.getId(),
+                sub.getName(),
+                sub.getPrice(),
+                sub.getCurrency(),
+                sub.getBillingCycle(),
+                sub.getNextDueDate(),
+                sub.isActive()
+        );
     }
 }
