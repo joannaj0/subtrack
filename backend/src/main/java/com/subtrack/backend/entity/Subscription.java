@@ -1,0 +1,57 @@
+package com.subtrack.backend.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "subscriptions")
+public class Subscription {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank
+    @Column(nullable = false)
+    private String name;
+
+    @NotNull
+    @DecimalMin(value = "0.01")
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
+
+    @NotBlank
+    @Column(nullable = false, length = 3)
+    private String currency = "USD";
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BillingCycle billingCycle;
+
+    @NotNull
+    @Column(nullable = false)
+    private LocalDate nextDueDate;
+
+    private boolean active = true;
+
+    public enum BillingCycle {
+        MONTHLY, QUARTERLY, YEARLY
+    }
+
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
+    public String getCurrency() { return currency; }
+    public void setCurrency(String currency) { this.currency = currency; }
+    public BillingCycle getBillingCycle() { return billingCycle; }
+    public void setBillingCycle(BillingCycle billingCycle) { this.billingCycle = billingCycle; }
+    public LocalDate getNextDueDate() { return nextDueDate; }
+    public void setNextDueDate(LocalDate nextDueDate) { this.nextDueDate = nextDueDate; }
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+}
