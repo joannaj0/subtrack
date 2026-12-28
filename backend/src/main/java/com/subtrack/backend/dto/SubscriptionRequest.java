@@ -1,6 +1,7 @@
 package com.subtrack.backend.dto;
 
 import com.subtrack.backend.entity.Subscription.BillingCycle;
+import com.subtrack.backend.entity.Subscription.SubscriptionCategory;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -24,6 +25,9 @@ public record SubscriptionRequest(
 
     @NotNull(message = "Billing cycle is required") 
     BillingCycle billingCycle,
+    
+    @NotNull(message = "Category is required")
+    SubscriptionCategory category,
     
     @NotNull(message = "Next due date is required")
     LocalDate nextDueDate,

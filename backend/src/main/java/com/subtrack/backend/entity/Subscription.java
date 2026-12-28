@@ -32,6 +32,11 @@ public class Subscription {
     private BillingCycle billingCycle;
 
     @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private SubscriptionCategory category;
+
+    @NotNull
     @Column(nullable = false)
     private LocalDate nextDueDate;
 
@@ -39,6 +44,10 @@ public class Subscription {
 
     public enum BillingCycle {
         MONTHLY, QUARTERLY, YEARLY
+    }
+
+    public enum SubscriptionCategory {
+        STREAMING, CLOUD_SOFTWARE, FITNESS, PRODUCTIVITY
     }
 
     public Long getId() { return id; }
@@ -50,6 +59,8 @@ public class Subscription {
     public void setCurrency(String currency) { this.currency = currency; }
     public BillingCycle getBillingCycle() { return billingCycle; }
     public void setBillingCycle(BillingCycle billingCycle) { this.billingCycle = billingCycle; }
+    public SubscriptionCategory getCategory() { return category; }
+    public void setCategory(SubscriptionCategory category) { this.category = category; }
     public LocalDate getNextDueDate() { return nextDueDate; }
     public void setNextDueDate(LocalDate nextDueDate) { this.nextDueDate = nextDueDate; }
     public boolean isActive() { return active; }

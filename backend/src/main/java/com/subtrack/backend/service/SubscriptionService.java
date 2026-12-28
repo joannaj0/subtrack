@@ -58,6 +58,7 @@ public class SubscriptionService {
         target.setPrice(request.price());
         target.setCurrency(request.currency());
         target.setBillingCycle(request.billingCycle());
+        target.setCategory(request.category());
         target.setNextDueDate(request.nextDueDate());
         target.setActive(request.active());
     }
@@ -69,6 +70,7 @@ public class SubscriptionService {
                 sub.getPrice(),
                 sub.getCurrency(),
                 sub.getBillingCycle(),
+                sub.getCategory(),
                 sub.getNextDueDate(),
                 sub.isActive()
         );
