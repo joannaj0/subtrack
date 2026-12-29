@@ -22,7 +22,6 @@ body,
 
 .topbar {
   height: 68px;
-  margin: 0 auto;
   padding: 0 28px;
   display: flex;
   align-items: center;
@@ -49,13 +48,6 @@ body,
   white-space: nowrap;
 }
 
-.brand-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #f8fafc;
-}
-
 .share-pill {
   display: inline-flex;
   align-items: center;
@@ -68,8 +60,6 @@ body,
   font-size: 13px;
   line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .share-label {
@@ -88,7 +78,6 @@ body,
   justify-content: center;
   width: 24px;
   height: 24px;
-  margin-left: 2px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -152,8 +141,4 @@ body,
 .btn-secondary:active,
 .btn-primary:active {
   transform: translateY(1px);
-}
-
-.btn-icon {
-  flex-shrink: 0;
 }
