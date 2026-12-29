@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import StatsRow from './components/StatsRow';
 import './App.css';
 
 import { Check, Copy, CreditCard, Sparkles } from 'lucide-react';
@@ -19,6 +20,7 @@ export default function App({ onAiImport, onAddSubscription }) {
   }
 
   return (
+  <>
     <div className="topbar-shell">
       <header className="topbar" role="banner">
         <div className="topbar-left">
@@ -73,5 +75,10 @@ export default function App({ onAiImport, onAddSubscription }) {
         </div>
       </header>
     </div>
+
+    <main className="page-main">
+        <StatsRow />
+      </main>
+  </>
   );
 }

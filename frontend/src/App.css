@@ -21,7 +21,7 @@ body,
 }
 
 .topbar {
-  height: 68px;
+  height: 84px;
   padding: 0 28px;
   display: flex;
   align-items: center;
@@ -42,7 +42,7 @@ body,
   gap: 10px;
   color: #f8fafc;
   text-decoration: none;
-  font-size: 20px;
+  font-size: 25px;
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -52,12 +52,12 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 10px 0 14px;
+  height: 42px;
+  padding: 0 12px 0 16px;
   border-radius: 9px;
   background: #171d2c;
   border: 1px solid #262e42;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1;
   white-space: nowrap;
 }
@@ -105,10 +105,10 @@ body,
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  height: 41px;
+  padding: 0 18px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -141,4 +141,98 @@ body,
 .btn-secondary:active,
 .btn-primary:active {
   transform: translateY(1px);
+}
+
+.page-main {
+  padding: 20px 28px 28px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 112px;
+  padding: 22px 26px;
+  border-radius: 14px;
+  background: #111625;
+  border: 1px solid #20283d;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stat-label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #8b95ad;
+}
+
+.stat-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #f8fafc;
+}
+
+.stat-suffix {
+  font-size: 14px;
+  font-weight: 500;
+  color: #7e88a1;
+}
+
+.stat-trend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #16b364;
+  flex-shrink: 0;
+}
+
+.stat-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.stat-dot.is-warning {
+  background: #8a5a14;
+}
+
+.stat-dot.is-idle {
+  background: #2b354e;
+}
+
+@media (max-width: 960px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-main {
+    padding: 16px;
+  }
 }
