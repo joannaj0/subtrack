@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import StatsRow from './components/StatsRow';
+import MiddleRow from './components/MiddleRow';
 import './App.css';
 
 import { Check, Copy, CreditCard, Sparkles } from 'lucide-react';
@@ -78,6 +79,7 @@ export default function App({ onAiImport, onAddSubscription }) {
 
     <main className="page-main">
         <StatsRow />
+        <MiddleRow />
       </main>
   </>
   );
