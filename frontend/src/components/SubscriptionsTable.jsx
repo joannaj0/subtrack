@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pause, Play, Pencil, Trash2 } from 'lucide-react';
 
 const DEFAULT_SUBSCRIPTIONS = [
   {
@@ -9,6 +9,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Monthly',
     price: 0.0,
     nextDueDate: 'Jan 01, 2027',
+    active: true,
   },
   {
     id: 2,
@@ -18,6 +19,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Monthly',
     price: 0.0,
     nextDueDate: 'Jan 04, 2027',
+    active: true,
   },
   {
     id: 3,
@@ -27,6 +29,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Monthly',
     price: 0.0,
     nextDueDate: 'Jan 17, 2027',
+    active: true,
   },
   {
     id: 4,
@@ -36,6 +39,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Monthly',
     price: 0.0,
     nextDueDate: 'Jan 21, 2027',
+    active: true,
   },
   {
     id: 5,
@@ -45,6 +49,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Monthly',
     price: 0.0,
     nextDueDate: 'Jan 21, 2027',
+    active: true,
   },
   {
     id: 6,
@@ -54,6 +59,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Monthly',
     price: 0.0,
     nextDueDate: 'Jan 25, 2027',
+    active: false,
   },
   {
     id: 7,
@@ -63,6 +69,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Quarterly',
     price: 0.0,
     nextDueDate: 'Feb 14, 2027',
+    active: true,
   },
   {
     id: 8,
@@ -72,6 +79,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Yearly',
     price: 0.0,
     nextDueDate: 'Aug 03, 2027',
+    active: false,
   },
   {
     id: 9,
@@ -81,6 +89,7 @@ const DEFAULT_SUBSCRIPTIONS = [
     cycle: 'Yearly',
     price: 0.0,
     nextDueDate: 'Sep 10, 2027',
+    active: true,
   },
 ];
 
@@ -104,6 +113,7 @@ export default function SubscriptionsTable({
   subscriptions = DEFAULT_SUBSCRIPTIONS,
   onEdit,
   onDelete,
+  onToggleActive,
 }) {
   return (
     <section className="table-card" aria-label="Subscriptions">
@@ -135,7 +145,7 @@ export default function SubscriptionsTable({
 
           <tbody>
             {subscriptions.map((sub) => (
-              <tr key={sub.id}>
+              <tr key={sub.id} className={sub.active ? '' : 'is-inactive'}>
                 <td className="col-service">
                   <div className="service-cell">
                     <span
@@ -171,6 +181,20 @@ export default function SubscriptionsTable({
                       title={`Edit ${sub.name}`}
                     >
                       <Pencil size={15} strokeWidth={1.9} aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="icon-action-btn"
+                      onClick={() => onToggleActive?.(sub)}
+                      aria-label={sub.active ? `Pause ${sub.name}` : `Activate ${sub.name}`}
+                      title={sub.active ? `Pause ${sub.name}` : `Activate ${sub.name}`}
+                    >
+                      {sub.active ? (
+                        <Pause size={15} strokeWidth={1.9} aria-hidden="true" />
+                      ) : (
+                        <Play size={15} strokeWidth={1.9} aria-hidden="true" />
+                      )}
                     </button>
 
                     <button

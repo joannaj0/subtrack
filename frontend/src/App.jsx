@@ -53,6 +53,51 @@ export default function App({ onAiImport, onAddSubscription }) {
     setSubscriptions((prev) => [...prev, saved]);
   }
 
+  async function handleToggleActive(sub) {
+    const nextActive = !Boolean(sub.active);
+
+    setSubscriptions((prev) =>
+      prev.map((item) =>
+        item.id === sub.id ? { ...item, active: nextActive } : item
+      )
+    );
+
+    try {
+      const res = await fetch(`${API_URL}/${sub.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: nextActive }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const updated = await res.json();
+      setSubscriptions((prev) =>
+        prev.map((item) => (item.id === sub.id ? updated : item))
+      );
+    } catch (err) {
+      setSubscriptions((prev) =>
+        prev.map((item) =>
+          item.id === sub.id ? { ...item, active: sub.active } : item
+        )
+      );
+      console.error('Failed to toggle active:', err);
+    }
+  }
+
+  const sortedSubscriptions = [...subscriptions].sort((a, b) => {
+    const aActive = Boolean(a.active);
+    const bActive = Boolean(b.active);
+
+    if (aActive !== bActive) {
+      return aActive ? -1 : 1;
+    }
+
+    return 0;
+  });
+
   return (
   <>
     <div className="topbar-shell">
