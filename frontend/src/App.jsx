@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import AddSubscriptionModal from './components/AddSubscriptionModal';
 import StatsRow from './components/StatsRow';
 import MiddleRow from './components/MiddleRow';
 import SubscriptionsTable from './components/SubscriptionsTable';
@@ -7,9 +8,19 @@ import './App.css';
 import { Check, Copy, CreditCard, Sparkles } from 'lucide-react';
 
 const SHARE_URL = 'subtrack.app -- ...';
+const API_URL = 'http://localhost:8080/api/subscriptions';
 
 export default function App({ onAiImport, onAddSubscription }) {
   const [copied, setCopied] = useState(false);
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  useEffect(() => {
+    fetch(API_URL)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setSubscriptions(data))
+      .catch((err) => console.error('Failed to load subscriptions:', err));
+  }, []);
 
   async function handleCopy() {
     try {
@@ -19,6 +30,27 @@ export default function App({ onAiImport, onAddSubscription }) {
     } catch {
       setCopied(false);
     }
+  }
+
+  function handleOpenAddModal() {
+    setIsAddModalOpen(true);
+    onAddSubscription?.();
+  }
+
+  async function handleCreateSubscription(newSub) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newSub),
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(text || 'Failed to save subscription');
+    }
+
+    const saved = await res.json();
+    setSubscriptions((prev) => [...prev, saved]);
   }
 
   return (
@@ -70,7 +102,7 @@ export default function App({ onAiImport, onAddSubscription }) {
           <button
             type="button"
             className="btn-primary"
-            onClick={onAddSubscription}
+            onClick={handleOpenAddModal}
           >
             + Add Subscription
           </button>
@@ -86,6 +118,12 @@ export default function App({ onAiImport, onAddSubscription }) {
           onDelete={(id) => console.log('Delete:', id)}
         />
       </main>
+
+      <AddSubscriptionModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSave={handleCreateSubscription}
+      />
   </>
   );
 }
