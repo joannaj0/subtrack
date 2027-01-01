@@ -95,7 +95,11 @@ export default function App({ onAiImport, onAddSubscription }) {
       return aActive ? -1 : 1;
     }
 
-    return 0;
+    const aDate = a.nextDueDate ? new Date(a.nextDueDate).getTime() : Number.POSITIVE_INFINITY;
+    const bDate = b.nextDueDate ? new Date(b.nextDueDate).getTime() : Number.POSITIVE_INFINITY;
+
+    return aDate - bDate;
+
   });
 
   return (
@@ -159,6 +163,8 @@ export default function App({ onAiImport, onAddSubscription }) {
         <StatsRow />
         <MiddleRow />
         <SubscriptionsTable
+          subscriptions={sortedSubscriptions}
+          onToggleActive={handleToggleActive}
           onEdit={(sub) => console.log('Edit:', sub)}
           onDelete={(id) => console.log('Delete:', id)}
         />
