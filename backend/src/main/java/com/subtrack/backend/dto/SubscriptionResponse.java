@@ -13,5 +13,6 @@ public record SubscriptionResponse(
     BillingCycle billingCycle,
     SubscriptionCategory category,
     LocalDate nextDueDate,
-    boolean active
+    boolean active,
+    String dotColor
 ) {}

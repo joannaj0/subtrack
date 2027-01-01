@@ -32,5 +32,9 @@ public record SubscriptionRequest(
     @NotNull(message = "Next due date is required")
     LocalDate nextDueDate,
     
-    boolean active
+    boolean active,
+
+    String dotColor
+
+
 ) {}

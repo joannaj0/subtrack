@@ -42,6 +42,10 @@ public class Subscription {
 
     private boolean active = true;
 
+    @NotNull
+    @Column(nullable = false, length = 20)
+    private String dotColor = "#64748b";
+
     public enum BillingCycle {
         MONTHLY, QUARTERLY, YEARLY
     }
@@ -65,4 +69,6 @@ public class Subscription {
     public void setNextDueDate(LocalDate nextDueDate) { this.nextDueDate = nextDueDate; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+    public String getDotColor() { return dotColor; }
+    public void setDotColor(String dotColor) { this.dotColor = dotColor; }
 }

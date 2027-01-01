@@ -80,13 +80,13 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
       setSubmitting(true);
       await onSave({
         name: trimmedName,
-        category: form.category,
         category: CATEGORY_TO_API[form.category] ?? form.category,
         billingCycle: CYCLE_TO_API[form.cycle] ?? form.cycle,
         price: numericPrice,
         currency: form.currency,
         nextDueDate: form.nextDueDate,
         active: true,
+        dotColor: form.dotColor
       });
       setForm(INITIAL_FORM);
       onClose();
@@ -189,7 +189,8 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
           </div>
 
           <div className="form-field">
-            <span>Color dot</span>
+           <div className="color-picker-stack">
+           <span className="color-field-label">Color dot</span>
             <label className="color-picker-custom" title="Pick any color">
               <input
                 type="color"
@@ -200,6 +201,7 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
               <span>Choose color</span>
               <span className="color-hex">{form.dotColor.toUpperCase()}</span>
             </label>
+          </div>
           </div>
 
           {error && <p className="form-error">{error}</p>}

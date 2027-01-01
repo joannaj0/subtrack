@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class SubscriptionService {
 
+    private static final String DEFAULT_DOT_COLOR = "#64748b";
+
     private final SubscriptionRepository repository;
 
     public SubscriptionService(SubscriptionRepository repository) {
@@ -53,6 +55,14 @@ public class SubscriptionService {
         .orElseThrow(() -> new SubscriptionNotFoundException(id));
     }
 
+    private String resolveDotColor(String rawColor) {
+        String trimmed = rawColor.trim();
+        if (trimmed.matches("^#[0-9a-fA-F]{6}$")) {
+            return trimmed.toLowerCase();
+        }
+        return DEFAULT_DOT_COLOR;
+    }
+
     private void applyRequest(Subscription target, SubscriptionRequest request) {
         target.setName(request.name());
         target.setPrice(request.price());
@@ -61,6 +71,7 @@ public class SubscriptionService {
         target.setCategory(request.category());
         target.setNextDueDate(request.nextDueDate());
         target.setActive(request.active());
+        target.setDotColor(resolveDotColor(request.dotColor()));
     }
 
     private SubscriptionResponse toResponse(Subscription sub) {
@@ -72,7 +83,8 @@ public class SubscriptionService {
                 sub.getBillingCycle(),
                 sub.getCategory(),
                 sub.getNextDueDate(),
-                sub.isActive()
+                sub.isActive(),
+                sub.getDotColor()
         );
     }
 }

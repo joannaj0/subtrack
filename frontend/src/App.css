@@ -626,15 +626,23 @@ body,
   padding: 28px 26px;
 }
 
-.color-picker-wrap {
-  display: flex;
+.color-picker-stack {
+  display: inline-flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+}
+
+.color-field-label {
+  width: 100%;
+  text-align: center;
 }
 
 .color-picker-custom {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   width: fit-content;
   padding: 7px 12px;
