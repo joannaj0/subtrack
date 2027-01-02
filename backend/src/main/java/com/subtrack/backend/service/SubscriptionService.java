@@ -44,6 +44,14 @@ public class SubscriptionService {
        applyRequest(existing, request);
         return toResponse(repository.save(existing)); }
 
+    
+    @Transactional
+    public SubscriptionResponse updateActive(Long id, Boolean active) {
+        Subscription existing = getEntityById(id);
+        existing.setActive(Boolean.TRUE.equals(active));
+        return toResponse(repository.save(existing));
+    }
+    
     @Transactional
     public void delete(Long id) {
         Subscription existing = getEntityById(id);

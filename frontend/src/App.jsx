@@ -54,7 +54,8 @@ export default function App({ onAiImport, onAddSubscription }) {
   }
 
   async function handleToggleActive(sub) {
-    const nextActive = !Boolean(sub.active);
+    const prevActive = Boolean(sub.active);
+    const nextActive = !prevActive;
 
     setSubscriptions((prev) =>
       prev.map((item) =>
@@ -73,19 +74,47 @@ export default function App({ onAiImport, onAddSubscription }) {
         throw new Error(`HTTP ${res.status}`);
       }
 
-      const updated = await res.json();
+      const text = await res.text();
+      const updated = text ? JSON.parse(text) : null;
+
       setSubscriptions((prev) =>
-        prev.map((item) => (item.id === sub.id ? updated : item))
-      );
+        prev.map((item) => {
+        if (item.id !== sub.id) return item;
+        if (!updated || typeof updated !== 'object') {
+          return { ...item, active: nextActive };
+        }
+        return {
+          ...item,
+          ...updated,
+          active: typeof updated.active === 'boolean' ? updated.active : nextActive,
+        };
+      })
+    );
     } catch (err) {
       setSubscriptions((prev) =>
         prev.map((item) =>
-          item.id === sub.id ? { ...item, active: sub.active } : item
+          item.id === sub.id ? { ...item, active: prevActive } : item
         )
       );
       console.error('Failed to toggle active:', err);
     }
   }
+
+  async function handleDeleteSubscription(id) {
+  try {
+    const response = await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+    });
+
+    if (!response.ok) {
+      throw new Error(`Delete failed: ${response.status}`);
+    }
+
+    setSubscriptions((prev) => prev.filter((sub) => sub.id !== id));
+  } catch (error) {
+    console.error('Nie udało się usunąć subskrypcji:', error);
+  }
+}
 
   const sortedSubscriptions = [...subscriptions].sort((a, b) => {
     const aActive = Boolean(a.active);
@@ -166,7 +195,7 @@ export default function App({ onAiImport, onAddSubscription }) {
           subscriptions={sortedSubscriptions}
           onToggleActive={handleToggleActive}
           onEdit={(sub) => console.log('Edit:', sub)}
-          onDelete={(id) => console.log('Delete:', id)}
+          onDelete={handleDeleteSubscription}
         />
       </main>
 

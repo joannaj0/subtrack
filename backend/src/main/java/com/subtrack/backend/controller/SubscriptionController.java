@@ -39,6 +39,16 @@ public class SubscriptionController {
         return service.update(id, request);
     }
 
+    public record SubscriptionActiveRequest(Boolean active) {}
+
+    @PatchMapping("/{id}")
+    public SubscriptionResponse updateActive(
+            @PathVariable Long id,
+         @RequestBody SubscriptionActiveRequest request
+    ) {
+        return service.updateActive(id, request.active());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
