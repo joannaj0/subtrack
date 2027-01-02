@@ -14,6 +14,7 @@ export default function App({ onAiImport, onAddSubscription }) {
   const [copied, setCopied] = useState(false);
   const [subscriptions, setSubscriptions] = useState([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingSubscription, setEditingSubscription] = useState(null);
 
   useEffect(() => {
     fetch(API_URL)
@@ -33,24 +34,43 @@ export default function App({ onAiImport, onAddSubscription }) {
   }
 
   function handleOpenAddModal() {
+    setEditingSubscription(null);
     setIsAddModalOpen(true);
     onAddSubscription?.();
   }
 
-  async function handleCreateSubscription(newSub) {
-    const res = await fetch(API_URL, {
-      method: 'POST',
+  async function handleSaveSubscription(payload, id) {
+    const isEditing = id != null;
+    const url = isEditing ? `${API_URL}/${id}` : API_URL;
+    const method = isEditing ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newSub),
+      body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
       const text = await res.text();
-      throw new Error(text || 'Failed to save subscription');
+       throw new Error(text || (isEditing ? 'Failed to update subscription' : 'Failed to save subscription')
+      );
     }
 
     const saved = await res.json();
-    setSubscriptions((prev) => [...prev, saved]);
+    setSubscriptions((prev) => isEditing
+      ? prev.map((item) => (item.id === id ? saved : item))
+      : [...prev, saved]
+  );
+  }
+
+  function handleEditSubscription(sub) {
+    setEditingSubscription(sub);
+    setIsAddModalOpen(true);
+  }
+
+  function handleCloseModal() {
+    setIsAddModalOpen(false);
+    setEditingSubscription(null);
   }
 
   async function handleToggleActive(sub) {
@@ -112,7 +132,7 @@ export default function App({ onAiImport, onAddSubscription }) {
 
     setSubscriptions((prev) => prev.filter((sub) => sub.id !== id));
   } catch (error) {
-    console.error('Nie udało się usunąć subskrypcji:', error);
+    console.error('Failed to delete subscription:', error);
   }
 }
 
@@ -194,15 +214,16 @@ export default function App({ onAiImport, onAddSubscription }) {
         <SubscriptionsTable
           subscriptions={sortedSubscriptions}
           onToggleActive={handleToggleActive}
-          onEdit={(sub) => console.log('Edit:', sub)}
+          onEdit={handleEditSubscription}
           onDelete={handleDeleteSubscription}
         />
       </main>
 
       <AddSubscriptionModal
         isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onSave={handleCreateSubscription}
+        onClose={handleCloseModal}
+        onSave={handleSaveSubscription}
+        initialSubscription={editingSubscription}
       />
   </>
   );

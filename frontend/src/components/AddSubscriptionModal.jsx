@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 const CATEGORIES = ['Streaming', 'Cloud/Software', 'Productivity', 'Fitness'];
@@ -27,6 +27,14 @@ const CYCLE_TO_API = {
   Yearly: 'YEARLY',
 };
 
+const CATEGORY_FROM_API = Object.fromEntries(
+  Object.entries(CATEGORY_TO_API).map(([label, apiValue]) => [apiValue, label])
+);
+
+const CYCLE_FROM_API = Object.fromEntries(
+  Object.entries(CYCLE_TO_API).map(([label, apiValue]) => [apiValue, label])
+);
+
 function getTodayIso() {
   const now = new Date();
   const year = now.getFullYear();
@@ -35,10 +43,44 @@ function getTodayIso() {
   return `${year}-${month}-${day}`;
 }
 
-export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
+export default function AddSubscriptionModal({ isOpen, onClose, onSave, initialSubscription = null, }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const isEditMode = Boolean(initialSubscription?.id);
+
+useEffect(() => {
+  if (!isOpen) return;
+
+  setError('');
+
+  if (!initialSubscription) {
+    setForm(INITIAL_FORM);
+    return;
+  }
+
+  setForm({
+    name: initialSubscription.name ?? '',
+    category:
+      CATEGORY_FROM_API[initialSubscription.category] ??
+      initialSubscription.category ??
+      'Streaming',
+    cycle:
+      CYCLE_FROM_API[initialSubscription.billingCycle] ??
+      initialSubscription.billingCycle ??
+      'Monthly',
+    price:
+      initialSubscription.price !== undefined && initialSubscription.price !== null
+        ? String(initialSubscription.price)
+        : '',
+    currency: initialSubscription.currency ?? 'USD',
+    nextDueDate: initialSubscription.nextDueDate
+      ? String(initialSubscription.nextDueDate).slice(0, 10)
+      : '',
+    dotColor: initialSubscription.dotColor ?? '#6366f1',
+  });
+}, [isOpen, initialSubscription]);
 
   if (!isOpen) return null;
 
@@ -71,7 +113,7 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
       return;
     }
 
-    if (form.nextDueDate < today) {
+    if (!isEditMode && form.nextDueDate < today) {
       setError('Next due date cannot be earlier than today.');
       return;
     }
@@ -85,9 +127,10 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
         price: numericPrice,
         currency: form.currency,
         nextDueDate: form.nextDueDate,
-        active: true,
+        active: isEditMode ? Boolean(initialSubscription.active) : true,
         dotColor: form.dotColor
-      });
+      },
+      initialSubscription?.id ?? null);
       setForm(INITIAL_FORM);
       onClose();
     } catch (err) {
@@ -111,7 +154,7 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
       >
         <header className="modal-header">
           <h2 id="add-sub-title" className="panel-title">
-            Add Subscription
+            {isEditMode ? 'Update Subscription' : 'Add Subscription'}
           </h2>
           <button
             type="button"
@@ -180,7 +223,7 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
               <input
                 type="date"
                 name="nextDueDate"
-                min={today}
+                min={isEditMode ? undefined : today}
                 value={form.nextDueDate}
                 onChange={handleChange}
                 required
@@ -211,7 +254,7 @@ export default function AddSubscriptionModal({ isOpen, onClose, onSave }) {
               Cancel
             </button>
             <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? 'Saving...' : 'Save Subscription'}
+              {submitting ? 'Saving...' : isEditMode ? 'Update' : 'Save Subscription'}
             </button>
           </div>
         </form>
