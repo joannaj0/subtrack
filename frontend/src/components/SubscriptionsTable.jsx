@@ -1,10 +1,17 @@
 import { Pause, Play, Pencil, Trash2 } from 'lucide-react';
 
 const CATEGORY_CLASS_MAP = {
-  Streaming: 'badge-streaming',
-  'Cloud/Software': 'badge-cloud',
-  Productivity: 'badge-productivity',
-  Fitness: 'badge-fitness',
+  STREAMING: { label: 'Streaming', className: 'badge-streaming' },
+  CLOUD_SOFTWARE: { label: 'Cloud/Software', className: 'badge-cloud' },
+  PRODUCTIVITY: { label: 'Productivity', className: 'badge-productivity' },
+  FITNESS: { label: 'Fitness', className: 'badge-fitness' },
+};
+
+const CYCLE_LABELS = {
+  MONTHLY: 'Monthly',
+  QUARTERLY: 'Quarterly',
+  YEARLY: 'Yearly',
+  WEEKLY: 'Weekly',
 };
 
 function formatPrice(value) {
@@ -14,6 +21,26 @@ function formatPrice(value) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+}
+
+function formatDate(value) {
+  if (!value) return '—';
+
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value).trim());
+  const date = isoMatch
+    ? new Date(Date.UTC(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])))
+    : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  return new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 }
 
 export default function SubscriptionsTable({
@@ -51,7 +78,12 @@ export default function SubscriptionsTable({
           </thead>
 
           <tbody>
-            {subscriptions.map((sub) => (
+            {subscriptions.map((sub) => {
+              const categoryMeta = CATEGORY_CLASS_MAP[sub.category];
+              const rawCycle = sub.cycle ?? sub.billingCycle;
+              const cycleLabel = CYCLE_LABELS[rawCycle] ?? rawCycle ?? '—';
+
+              return (
               <tr key={sub.id} className={sub.active ? '' : 'is-inactive'}>
                 <td className="col-service">
                   <div className="service-cell">
@@ -65,18 +97,18 @@ export default function SubscriptionsTable({
                 </td>
 
                 <td className="col-category">
-                  <span
-                    className={`category-badge ${
-                      CATEGORY_CLASS_MAP[sub.category] ?? 'badge-default'
-                    }`}
-                  >
-                    {sub.category}
-                  </span>
+                <span
+                      className={`category-badge ${
+                        categoryMeta?.className ?? 'badge-default'
+                      }`}
+                    >
+                      {categoryMeta?.label ?? sub.category}
+               </span>
                 </td>
 
-                <td className="col-cycle cell-muted">{sub.cycle}</td>
+                <td className="col-cycle cell-muted">{cycleLabel}</td>
                 <td className="col-price cell-price">{formatPrice(sub.price)}</td>
-                <td className="col-date cell-muted">{sub.nextDueDate}</td>
+                <td className="col-date cell-muted">{formatDate(sub.nextDueDate)}</td>
 
                 <td className="col-actions">
                   <div className="row-actions">
@@ -116,7 +148,8 @@ export default function SubscriptionsTable({
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+})}
 
             {subscriptions.length === 0 && (
               <tr>
